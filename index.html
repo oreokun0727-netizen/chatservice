@@ -2,8 +2,9 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>オリジナルチャット - 自動保存＆完全版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>オリジナルチャット - 完全版</title>
+<link rel="manifest" href="/manifest.json">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -14,6 +15,7 @@
     margin: 0;
     padding: 0;
     font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -23,6 +25,7 @@
     justify-content: center;
     align-items: center;
     height: 100vh;
+    height: 100dvh;
     padding: 12px;
   }
 
@@ -30,6 +33,7 @@
     width: 100%;
     max-width: 540px;
     height: 94vh;
+    height: 94dvh;
     max-height: 860px;
     background: #ffffff;
     border-radius: 24px;
@@ -38,6 +42,11 @@
     flex-direction: column;
     overflow: hidden;
     position: relative;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 0; }
+    .app { height: 100dvh; max-height: none; border-radius: 0; }
   }
 
   .screen { display: none; flex-direction: column; height: 100%; }
@@ -80,7 +89,7 @@
   .input-group label { font-size: 12px; font-weight: 700; color: #57606f; padding-left: 4px; }
   .auth-input {
     width: 100%; padding: 12px 16px; background: #f1f2f6;
-    border: 1.5px solid transparent; border-radius: 14px; font-size: 14.5px; outline: none;
+    border: 1.5px solid transparent; border-radius: 14px; font-size: 15px; outline: none;
   }
   .auth-input:focus { background: #ffffff; border-color: #ff9f43; }
   .auth-error { color: #ff4757; font-size: 12.5px; font-weight: 700; text-align: center; min-height: 18px; }
@@ -97,7 +106,7 @@
   /* ================= 共通ヘッダー ================= */
   .header {
     background: rgba(255, 255, 255, 0.95);
-    padding: 14px 18px;
+    padding: 12px 16px;
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid #f1f2f6; z-index: 10;
   }
@@ -113,9 +122,9 @@
   }
   .header-btns button:hover { background: #ff9f43; color: #fff; }
 
-  /* ================= 2. 友達＆申請リスト画面 ================= */
+  /* ================= 2. 友達＆フレンド申請リスト画面 ================= */
   .my-profile-bar {
-    background: #fff9f0; padding: 12px 18px;
+    background: #fff9f0; padding: 12px 16px;
     display: flex; align-items: center; justify-content: space-between;
     border-bottom: 1px solid #f5e6d3;
   }
@@ -125,15 +134,14 @@
     font-weight: 700; padding: 4px 10px; border-radius: 8px;
   }
 
-  /* プロフィール編集＆友達追加ボックス */
   .sub-panel {
-    padding: 12px 18px; background: #ffffff;
+    padding: 12px 16px; background: #ffffff;
     border-bottom: 1px solid #f1f2f6; display: none; gap: 8px; align-items: center; flex-wrap: wrap;
   }
   .sub-panel.open { display: flex; }
   .sub-panel input[type="text"] {
     flex: 1; min-width: 120px; padding: 9px 14px; background: #f1f2f6;
-    border: none; border-radius: 12px; font-size: 13.5px; outline: none;
+    border: none; border-radius: 12px; font-size: 14px; outline: none;
   }
   .sub-panel button {
     background: #ff9f43; color: #fff; border: none;
@@ -198,6 +206,10 @@
   }
   .call-area.active { display: flex; }
   #callStatus { font-size: 13.5px; font-weight: 700; color: #ffa801; }
+  .call-badge-bg {
+    font-size: 11px; background: rgba(46, 213, 115, 0.2); color: #2ed573;
+    padding: 3px 10px; border-radius: 999px; font-weight: 700;
+  }
   .video-grid { display: flex; gap: 8px; width: 100%; justify-content: center; }
   .video-box {
     flex: 1; position: relative; background: #000; border-radius: 14px; overflow: hidden; max-height: 190px;
@@ -207,13 +219,32 @@
     position: absolute; bottom: 6px; left: 8px; background: rgba(0,0,0,0.6);
     color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px;
   }
+  .call-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .ear-mode-btn {
+    background: #3742fa; color: #fff; border: none; padding: 9px 16px;
+    border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12.5px;
+  }
+  .mute-btn {
+    background: #57606f; color: #fff; border: none; padding: 9px 14px;
+    border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12.5px;
+  }
+  .mute-btn.muted { background: #ffa502; color: #1e272e; }
   .end-call {
-    background: #ff4757; color: #fff; border: none; padding: 9px 22px;
-    border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px;
+    background: #ff4757; color: #fff; border: none; padding: 9px 20px;
+    border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12.5px;
   }
 
+  /* 耳当て（近接センサー＆誤タッチ防止）ダークカバー */
+  .ear-shield {
+    position: fixed; inset: 0; background: #000000; color: #57606f;
+    z-index: 9999; display: none; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    padding: 24px; user-select: none;
+  }
+  .ear-shield.active { display: flex; }
+
   .messages {
-    flex: 1; padding: 20px; overflow-y: auto;
+    flex: 1; padding: 18px; overflow-y: auto;
     display: flex; flex-direction: column; gap: 16px; background: #f8f9fa;
   }
   .msg-row { display: flex; align-items: flex-end; gap: 10px; }
@@ -252,7 +283,7 @@
   .stamp-bar span:hover { background: #f1f2f6; transform: scale(1.25); }
 
   .input-area {
-    background: #ffffff; padding: 12px 16px; border-top: 1px solid #f1f2f6;
+    background: #ffffff; padding: 10px 14px; border-top: 1px solid #f1f2f6;
     display: flex; gap: 8px; align-items: center;
   }
   .icon-btn {
@@ -262,18 +293,18 @@
   }
   .text-input {
     flex: 1; padding: 11px 16px; background: #f1f2f6;
-    border: 1.5px solid transparent; border-radius: 999px; outline: none; font-size: 14.5px;
+    border: 1.5px solid transparent; border-radius: 999px; outline: none; font-size: 15px;
   }
   .text-input:focus { background: #ffffff; border-color: #ff9f43; }
   .send-btn {
     background: linear-gradient(135deg, #ff9f43, #ff7f50);
-    color: #fff; border: none; padding: 0 20px; height: 40px;
+    color: #fff; border: none; padding: 0 18px; height: 40px;
     border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0;
   }
 
   /* ================= 4. 着信モーダル ================= */
   .incoming-modal {
-    position: absolute; inset: 0; background: rgba(30, 39, 46, 0.92);
+    position: absolute; inset: 0; background: rgba(30, 39, 46, 0.94);
     backdrop-filter: blur(8px); z-index: 100;
     display: none; flex-direction: column; justify-content: center; align-items: center;
     color: #fff; gap: 16px; padding: 24px; text-align: center;
@@ -299,6 +330,13 @@
 </head>
 <body>
 
+<!-- 耳当て（誤タッチ防止＆省電力カバー） -->
+<div class="ear-shield" id="earShield" ondblclick="toggleEarMode(false)">
+  <div style="font-size:40px; margin-bottom:12px;">👂📞</div>
+  <div style="font-size:16px; font-weight:700; color:#a4b0be;">耳に当てて通話中（誤タッチ防止中）</div>
+  <div style="font-size:12px; margin-top:8px;">画面を2回連続タップ（ダブルタップ）で元に戻ります</div>
+</div>
+
 <div class="app">
 
   <!-- 着信ポップアップ -->
@@ -316,7 +354,7 @@
   <div class="screen auth-screen active" id="authScreen">
     <div class="auth-logo">💬</div>
     <div class="auth-title" id="authTitle">アカウント新規登録</div>
-    <div class="auth-subtitle" id="authSubtitle">データ自動保存つき！アイコン・IDを決めて始めよう</div>
+    <div class="auth-subtitle" id="authSubtitle">バックグラウンド通話＆耳当て通話対応！</div>
 
     <div class="auth-avatar-box" id="authAvatarBox" onclick="document.getElementById('regAvatarInput').click()">
       <div class="auth-avatar-circle">
@@ -375,7 +413,6 @@
       <div class="my-id-badge" id="listMyId">ID: ---</div>
     </div>
 
-    <!-- プロフィール編集パネル -->
     <div class="sub-panel" id="profileEditBox">
       <input type="file" id="editAvatarInput" accept="image/*" style="display:none" onchange="updateMyAvatar(event)">
       <button onclick="document.getElementById('editAvatarInput').click()" style="background:#f1f2f6; color:#2f3542;">🖼️ アイコン変更</button>
@@ -383,7 +420,6 @@
       <button onclick="updateMyName()">保存</button>
     </div>
 
-    <!-- フレンド申請パネル -->
     <div class="sub-panel" id="addFriendBox">
       <input type="text" id="friendIdInput" placeholder="相手のユーザーID（例：reo2）">
       <button onclick="sendFriendRequest()">申請を送る</button>
@@ -414,8 +450,10 @@
       </div>
     </div>
 
+    <!-- 通話エリア -->
     <div class="call-area" id="callArea">
       <div id="callStatus">呼び出し中...</div>
+      <div class="call-badge-bg">🔒 バックグラウンド＆ロック画面通話対応中</div>
       <div class="video-grid" id="videoGrid">
         <div class="video-box">
           <video id="remoteVideo" autoplay playsinline></video>
@@ -426,7 +464,14 @@
           <div class="video-label">自分</div>
         </div>
       </div>
-      <button class="end-call" onclick="endCall(true)">通話を終了する</button>
+      <!-- 音声のみ通話時の音声再生用 -->
+      <audio id="remoteAudio" autoplay playsinline></audio>
+
+      <div class="call-controls">
+        <button class="ear-mode-btn" onclick="toggleEarMode(true)">👂 耳当て画面ロック</button>
+        <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🎤 ミュート</button>
+        <button class="end-call" onclick="endCall(true)">通話終了</button>
+      </div>
     </div>
 
     <div class="messages" id="messages"></div>
@@ -458,6 +503,8 @@
   let peer = null;
   let currentCall = null;
   let localStream = null;
+  let isMuted = false;
+  let wakeLock = null;
   let pendingIncomingCall = null;
   let pendingIncomingMeta = null;
 
@@ -476,7 +523,7 @@
         avatar: "",
         unread: 1,
         messages: [
-          { from: "bot", name: "テストボット", avatar: "", type: "text", content: "自動保存機能がONになったよ！ページをリロードしても、アイコンやフレンド、トーク履歴は消えずに残るよ！", time: "今", isMe: false }
+          { from: "bot", name: "テストボット", avatar: "", type: "text", content: "通話中に『👂 耳当て画面ロック』を押すと、スマホを耳に近づけても誤タッチせず通話できるよ！さらにバックグラウンドや画面オフでも通話が続くよ！", time: "今", isMe: false }
         ]
       }
     };
@@ -486,19 +533,13 @@
   function saveAllAppData() {
     if (!currentUser) return;
     try {
-      // アカウント本体保存
       localStorage.setItem("reo_chat_user_" + currentUser.id, JSON.stringify(currentUser));
-      // 自動ログイン用の現在ID保存
       localStorage.setItem("reo_chat_active_id", currentUser.id);
-      // ユーザーごとのフレンド・履歴・申請リスト保存
-      const state = {
+      localStorage.setItem("reo_chat_state_" + currentUser.id, JSON.stringify({
         friends: friends,
         friendRequests: friendRequests
-      };
-      localStorage.setItem("reo_chat_state_" + currentUser.id, JSON.stringify(state));
-    } catch (e) {
-      console.warn("保存容量上限などで一部保存できませんでした:", e);
-    }
+      }));
+    } catch (e) {}
   }
 
   function loadUserAppData(userId) {
@@ -518,15 +559,12 @@
     }
   }
 
-  // 起動時に前回ログインしていたアカウントを自動復元！
   window.addEventListener("DOMContentLoaded", () => {
     try {
       const lastActiveId = localStorage.getItem("reo_chat_active_id");
       if (lastActiveId) {
         const savedUser = JSON.parse(localStorage.getItem("reo_chat_user_" + lastActiveId) || "null");
-        if (savedUser) {
-          enterAppWithUser(savedUser);
-        }
+        if (savedUser) enterAppWithUser(savedUser);
       }
     } catch (e) {}
   });
@@ -536,7 +574,6 @@
     document.getElementById(id).classList.add("active");
   }
 
-  // 画像リサイズ共通処理
   function resizeImageFile(file, size, quality, callback) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -573,7 +610,7 @@
     isLoginMode = !isLoginMode;
     document.getElementById("authError").textContent = "";
     document.getElementById("authTitle").textContent = isLoginMode ? "ログイン" : "アカウント新規登録";
-    document.getElementById("authSubtitle").textContent = isLoginMode ? "保存済みのIDとパスワードを入力してね" : "データ自動保存つき！アイコン・IDを決めて始めよう";
+    document.getElementById("authSubtitle").textContent = isLoginMode ? "保存済みのIDとパスワードを入力してね" : "バックグラウンド通話＆耳当て通話対応！";
     document.getElementById("authAvatarBox").style.display = isLoginMode ? "none" : "flex";
     document.getElementById("regNameGroup").style.display = isLoginMode ? "none" : "flex";
     document.getElementById("authSubmitBtn").textContent = isLoginMode ? "ログインする" : "登録して始める";
@@ -646,7 +683,6 @@
     showScreen("authScreen");
   }
 
-  // ログイン後の名前・アイコン変更
   function togglePanel(panelId) {
     ["profileEditBox", "addFriendBox"].forEach(id => {
       if (id === panelId) document.getElementById(id).classList.toggle("open");
@@ -661,7 +697,7 @@
       currentUser.avatar = dataUrl;
       renderAvatarInto(document.getElementById("listMyAvatar"), currentUser.avatar, currentUser.name);
       saveAllAppData();
-      alert("アイコンを更新して保存したよ！次にメッセージを送ると相手にも反映されます。");
+      alert("アイコンを更新して保存したよ！");
     });
   }
 
@@ -798,7 +834,7 @@
 
     const ok = sendPacketToUser(targetId, { kind: "friend_request" });
     if (ok) {
-      alert("「" + targetId + "」にフレンド申請を送ったよ！相手が承認するとリストに追加されます。");
+      alert("「" + targetId + "」にフレンド申請を送ったよ！");
       document.getElementById("friendIdInput").value = "";
       document.getElementById("addFriendBox").classList.remove("open");
     } else {
@@ -915,7 +951,6 @@
       const row = document.createElement("div");
       row.className = "msg-row" + (m.isMe ? " me" : "");
 
-      // 自分のメッセージには最新の自分のアイコンを反映
       const displayAvatar = m.isMe ? currentUser.avatar : m.avatar;
       const displayName = m.isMe ? currentUser.name : m.name;
 
@@ -970,7 +1005,7 @@
           fromName: "テストボット",
           fromAvatar: "",
           type: "text",
-          content: type === "text" ? `「${content}」を保存したよ！ブラウザを閉じても履歴が残るか試してみて！` : "スタンプ・画像も履歴に自動保存されたよ！"
+          content: type === "text" ? `「${content}」を受け取ったよ！` : "バッチリ届いたよ！"
         });
       }, 800);
       return;
@@ -1013,7 +1048,7 @@
     reader.readAsDataURL(file);
   }
 
-  // ================= 音声通話＆ビデオ通話 (PeerJS / WebRTC) =================
+  // ================= 音声・ビデオ通話 ＋ 耳当てモード ＋ バックグラウンド維持 =================
   function initPeerCallServer() {
     if (typeof Peer === "undefined") return;
     peer = new Peer("reo_chat_peer_" + currentUser.id);
@@ -1035,14 +1070,75 @@
     });
   }
 
+  // バックグラウンド通話維持（Media Session API & WakeLock）
+  async function enableBackgroundCallSession(partnerName) {
+    // 1. ロック画面にも通話中ステータスを表示してOSに音声セッションを維持させる
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: partnerName + " と通話中",
+        artist: "オリジナルチャット",
+        album: "音声通話"
+      });
+      navigator.mediaSession.playbackState = "playing";
+      navigator.mediaSession.setActionHandler("pause", () => endCall(true));
+      navigator.mediaSession.setActionHandler("stop", () => endCall(true));
+    }
+    // 2. 画面の自動スリープ防止
+    try {
+      if ("wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+      }
+    } catch (e) {}
+  }
+
+  function disableBackgroundCallSession() {
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.playbackState = "none";
+    }
+    if (wakeLock) {
+      wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+  }
+
+  // 近接センサー対応（対応端末なら耳に近づけただけで自動ダークカバーON）
+  window.addEventListener("deviceproximity", (e) => {
+    if (!currentCall) return;
+    if (e.value < 5) toggleEarMode(true);
+    else toggleEarMode(false);
+  });
+
+  // 耳当て画面ロック（誤タッチ防止カバー）切り替え
+  function toggleEarMode(enable) {
+    const shield = document.getElementById("earShield");
+    if (enable) shield.classList.add("active");
+    else shield.classList.remove("active");
+  }
+
+  // マイクミュート切り替え
+  function toggleMute() {
+    if (!localStream) return;
+    isMuted = !isMuted;
+    localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+    const btn = document.getElementById("muteBtn");
+    btn.textContent = isMuted ? "🔇 ミュート中" : "🎤 ミュート";
+    btn.classList.toggle("muted", isMuted);
+  }
+
   async function startOutgoingCall(withVideo) {
     if (!activeFriendId || activeFriendId === "bot") {
       alert("ボットには電話できないよ！フレンドを追加して電話をかけてみてね！");
       return;
     }
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+      // エコーキャンセル・ノイズ除去ONでクリアな通話音声にする
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: withVideo
+      });
+      const partnerName = friends[activeFriendId]?.name || "友達";
       setupCallUI(withVideo, "呼び出し中...（相手の応答待ち）");
+      enableBackgroundCallSession(partnerName);
 
       const call = peer.call("reo_chat_peer_" + activeFriendId, localStream, {
         metadata: {
@@ -1056,7 +1152,7 @@
       currentCall = call;
       call.on("stream", (remoteStream) => {
         document.getElementById("callStatus").textContent = withVideo ? "📹 ビデオ通話中" : "📞 音声通話中";
-        document.getElementById("remoteVideo").srcObject = remoteStream;
+        attachRemoteStream(remoteStream, withVideo);
       });
       call.on("close", () => endCall(false));
     } catch (err) {
@@ -1070,25 +1166,41 @@
 
     const meta = pendingIncomingMeta || {};
     const withVideo = !!meta.withVideo;
+    const callerName = meta.fromName || "友達";
 
     if (meta.fromId && friends[meta.fromId]) {
       openChat(meta.fromId);
     }
 
     try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: withVideo
+      });
       setupCallUI(withVideo, withVideo ? "📹 ビデオ通話中" : "📞 音声通話中");
+      enableBackgroundCallSession(callerName);
 
       pendingIncomingCall.answer(localStream);
       currentCall = pendingIncomingCall;
 
       currentCall.on("stream", (remoteStream) => {
-        document.getElementById("remoteVideo").srcObject = remoteStream;
+        attachRemoteStream(remoteStream, withVideo);
       });
       currentCall.on("close", () => endCall(false));
     } catch (err) {
       alert("マイク・カメラの許可が必要です：" + err.message);
       endCall(true);
+    }
+  }
+
+  function attachRemoteStream(remoteStream, withVideo) {
+    if (withVideo) {
+      document.getElementById("remoteVideo").srcObject = remoteStream;
+    } else {
+      // 音声のみ通話は <audio> タグでバックグラウンド再生を安定させる
+      const audioEl = document.getElementById("remoteAudio");
+      audioEl.srcObject = remoteStream;
+      audioEl.play().catch(() => {});
     }
   }
 
@@ -1104,6 +1216,11 @@
   }
 
   function setupCallUI(withVideo, statusText) {
+    isMuted = false;
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.textContent = "🎤 ミュート";
+    muteBtn.classList.remove("muted");
+
     document.getElementById("callStatus").textContent = statusText;
     document.getElementById("localVideo").srcObject = localStream;
     document.getElementById("videoGrid").style.display = withVideo ? "flex" : "none";
@@ -1111,6 +1228,9 @@
   }
 
   function endCall(notifyPartner) {
+    toggleEarMode(false);
+    disableBackgroundCallSession();
+
     if (notifyPartner && activeFriendId && activeFriendId !== "bot") {
       sendPacketToUser(activeFriendId, { kind: "call_end" });
     }
@@ -1143,6 +1263,10 @@
   }
 
   function enableNotifications() {
+    if (typeof window.setupWebPush === "function" && currentUser) {
+      window.setupWebPush(currentUser.id);
+      return;
+    }
     if (!("Notification" in window)) {
       alert("このブラウザは通知に対応していません");
       return;
@@ -1165,5 +1289,6 @@
     return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   }
 </script>
+<script type="module" src="/push-notify.js"></script>
 </body>
 </html>
